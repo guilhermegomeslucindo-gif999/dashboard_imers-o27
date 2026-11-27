@@ -6,8 +6,10 @@ const PADRAO = { total: 100, vendidas: 0, prazo: '2026-12-15', atualizado_em: nu
 
 function banco() {
   const env = process.env;
-  const url = (env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/$/, '');
-  const token = (env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  // aceita qualquer prefixo que a Vercel colocar (ex.: STORAGE_KV_REST_API_URL)
+  const acha = (fim) => { const k = Object.keys(env).filter((n) => n.endsWith(fim) && !/READ_ONLY/.test(n)).sort((a, b) => a.length - b.length)[0]; return k ? env[k] : ''; };
+  const url = (env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL || acha('KV_REST_API_URL') || acha('REDIS_REST_URL') || '').trim().replace(/\/$/, '');
+  const token = (env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || acha('KV_REST_API_TOKEN') || acha('REDIS_REST_TOKEN') || '').trim();
   return url && token ? { url, token } : null;
 }
 

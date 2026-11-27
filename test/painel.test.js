@@ -40,7 +40,7 @@ function chama(handler, req) {
   assert.strictEqual(r.statusCode, 503);
 
   // vagas: com banco simulado
-  process.env.KV_REST_API_URL = 'https://kv.exemplo'; process.env.KV_REST_API_TOKEN = 'x';
+  process.env.STORAGE_KV_REST_API_URL = 'https://kv.exemplo'; process.env.STORAGE_KV_REST_API_TOKEN = 'x'; process.env.STORAGE_KV_REST_API_READ_ONLY_TOKEN = 'ro';
   const store = {};
   vagas._fetch = async (u, init) => { const [cmd, k, v] = JSON.parse(init.body); if (cmd === 'SET') store[k] = v; return { ok: true, status: 200, json: async () => ({ result: cmd === 'GET' ? (store[k] || null) : 'OK' }) }; };
   r = await chama(vagas, { method: 'POST', body: { vendidas: 41 } });
