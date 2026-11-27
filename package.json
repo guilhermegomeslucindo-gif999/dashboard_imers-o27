@@ -1,0 +1,8 @@
+{
+  "name": "marmorizou-imersao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel da campanha da Imersão Marmorizou Camp 2027 (Meta Ads) — QH4",
+  "engines": { "node": ">=18" },
+  "scripts": { "dev": "vercel dev", "test": "node test/painel.test.js" }
+}
