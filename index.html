@@ -59,6 +59,9 @@
 .lead b{color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:7px 12px;background:var(--soft)}
+.chip.ini{color:var(--ink);border-color:rgba(77,255,160,.35);background:var(--g-bg)}.claro .chip.ini{border-color:rgba(0,168,118,.35)}
+.chip.ini svg{width:14px;height:14px;color:var(--lime)}.claro .chip.ini svg{color:var(--emerald)}
+.chip.ini b{font-weight:800}
 .chip i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
 .alert{margin-top:18px;padding:12px 16px;border-radius:14px;font-size:13.5px;border:1px solid var(--line2);background:var(--card);line-height:1.5}
 .alert.err{border-color:transparent;background:var(--r-bg)}.alert.err b{color:var(--r)}
@@ -219,7 +222,7 @@ td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-spa
     <span class="eyebrow">Painel ao vivo · Captação</span>
     <h1 class="h1">Imersão Marmorizou <span class="ac">Camp</span> 2027</h1>
     <p class="lead" id="lead">Carregando os números…</p>
-    <div class="chips"><span class="chip"><i></i><span id="upd">Conectando ao Meta…</span></span><span class="chip">07 a 10 de janeiro de 2027 · Balneário Camboriú</span><span class="chip" id="per">—</span></div>
+    <div class="chips"><span class="chip ini" id="inicio" hidden></span><span class="chip"><i></i><span id="upd">Conectando ao Meta…</span></span><span class="chip">07 a 10 de janeiro de 2027 · Balneário Camboriú</span><span class="chip" id="per">—</span></div>
     <div class="alert err" id="err" hidden></div>
     <div class="alert" id="aviso" hidden></div>
   </header>
@@ -370,6 +373,24 @@ td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-spa
   }
 
   // ---------- render ----------
+  // data em que as campanhas entraram no ar (vem do Meta)
+  function inicioCampanhas() {
+    var box = $('#inicio'); box.replaceChildren();
+    var cs = (S.data ? S.data.campanhas : []).filter(function (c) { return c.inicio; });
+    if (!cs.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+    var datas = cs.map(function (c) { return c.inicio; }).sort(), ini = datas[0];
+    var dias = Math.round((new Date(hoje() + 'T12:00:00') - new Date(ini + 'T12:00:00')) / 864e5);
+    var mesmas = datas[0] === datas[datas.length - 1];
+    var tx = el('span'); box.append(tx);
+    tx.append(document.createTextNode(cs.length > 1 && mesmas ? 'Campanhas no ar desde ' : 'Campanha no ar desde '), el('b', '', fdl(ini)));
+    if (cs.length > 1 && !mesmas) {
+      var partes = cs.slice().sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; }).map(function (c) { return (/WPP|WHATS/i.test(c.nome) ? 'WhatsApp' : /\bLP\b/i.test(c.nome) ? 'Site' : c.nome.replace(/\[QH4\]\s*/i, '')) + ' ' + fd(c.inicio); });
+      tx.append(document.createTextNode(' (' + partes.join(' · ') + ')'));
+    }
+    tx.append(document.createTextNode(' · ' + dias + (dias === 1 ? ' dia' : ' dias')));
+  }
   function render() {
     app.className = 'mz' + (S.modo === 'claro' ? ' claro' : '');
     document.body.style.background = getComputedStyle(app).backgroundColor;
@@ -383,7 +404,7 @@ td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-spa
     $('#per').textContent = (pa === 'tudo' ? 'Toda a campanha: ' : 'Período: ') + fd(S.start) + ' a ' + fdl(S.end);
     if (S.data) { var g = new Date(S.data.gerado_em); $('#upd').textContent = 'Atualizado às ' + String(g.getHours()).padStart(2, '0') + ':' + String(g.getMinutes()).padStart(2, '0'); }
     else $('#upd').textContent = S.carregando ? 'Buscando no Meta…' : '—';
-    lead(); meta(); kpis(); criativos(); publicos(); diario();
+    inicioCampanhas(); lead(); meta(); kpis(); criativos(); publicos(); diario();
   }
 
   function contaMeta() {

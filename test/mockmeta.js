@@ -4,7 +4,7 @@ function montar(raw, opts = {}) {
   const camps = {}, adsets = {}, ads = {};
   const cid = (n) => 'C' + (Object.keys(camps).indexOf(n) + 1);
   raw.criativos.forEach((r) => {
-    if (!camps[r.campaign]) camps[r.campaign] = { id: 'C' + (Object.keys(camps).length + 1), name: r.campaign, objective: r.campaign.includes('WPP') ? 'OUTCOME_ENGAGEMENT' : 'OUTCOME_LEADS', effective_status: 'ACTIVE' };
+    if (!camps[r.campaign]) camps[r.campaign] = { id: 'C' + (Object.keys(camps).length + 1), name: r.campaign, objective: r.campaign.includes('WPP') ? 'OUTCOME_ENGAGEMENT' : 'OUTCOME_LEADS', effective_status: 'ACTIVE', start_time: r.campaign.includes('MENTORIA') ? '2026-09-15T10:00:00-0300' : '2026-10-09T08:00:00-0300' };
     const sk = r.campaign + '|' + r.adset_name;
     if (!adsets[sk]) adsets[sk] = { id: 'S' + (Object.keys(adsets).length + 1), name: r.adset_name,
       optimization_goal: r.campaign.includes('WPP') ? 'CONVERSATIONS' : 'OFFSITE_CONVERSIONS',
