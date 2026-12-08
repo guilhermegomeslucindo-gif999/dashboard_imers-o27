@@ -39,7 +39,11 @@ function montar(raw, opts = {}) {
       return json({ data: linhasDia.filter((x) => !s || (x.date_start >= s.since && x.date_start <= s.until)) });
     }
     if (p.endsWith('/insights')) return json({ data: Object.values(ads).map(linhaAd) });
-    if (p.endsWith('/ads')) return json({ data: Object.values(ads).filter((x) => x.effective_status === 'ACTIVE').map(({ _row, ...r }) => r) });
+    if (p.endsWith('/ads')) {
+      const porId = JSON.parse(url.searchParams.get('filtering') || '[]').find((x) => x.field === 'id');
+      if (porId) return json({ data: porId.value.filter((id) => ads[id]).map((id) => { const { _row, ...r } = ads[id]; return r; }) });
+      return json({ data: Object.values(ads).filter((x) => x.effective_status === 'ACTIVE').map(({ _row, ...r }) => r) });
+    }
     if (p === '/' && url.searchParams.get('ids')) { const out = {}; url.searchParams.get('ids').split(',').forEach((id) => { if (ads[id]) { const { _row, ...r } = ads[id]; out[id] = r; } }); return json(out); }
     return json({ data: [] });
   };
